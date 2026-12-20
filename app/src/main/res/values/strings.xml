@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">TERRAFOLD</string>
+    <string name="cd_menu_backdrop">Terrafold twilight valley vista</string>
+    <string name="cd_loading_vista">Terrafold panoramic horizon</string>
+    <string name="cd_world_atlas">Cartographer world map texture</string>
+    <string name="cd_biome_showcase">Terrafold interconnected biomes panorama</string>
+    <string name="cd_emblem">Terrafold compass emblem</string>
+</resources>

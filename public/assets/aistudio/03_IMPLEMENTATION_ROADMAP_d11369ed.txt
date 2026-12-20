@@ -1,0 +1,203 @@
+TERRAFOLD
+IMPLEMENTATION ROADMAP — PHASE 1
+=================================
+
+PRINSIP MILESTONE
+-----------------
+Setiap milestone harus menghasilkan proyek yang dapat dibangun dan diuji.
+Jangan menulis semua sistem sekaligus dalam bentuk stub lalu mengklaim selesai.
+Fitur harus memiliki definisi selesai dan bukti.
+
+MILESTONE 0 — ENVIRONMENT AUDIT & PROJECT FOUNDATION
+----------------------------------------------------
+Tujuan:
+Memastikan toolchain dan membuat fondasi proyek Android.
+
+Tugas:
+- Audit OS, Android SDK, Gradle, Kotlin, JDK, NDK jika ada.
+- Audit kemampuan menjalankan build dan test.
+- Pilih renderer yang benar-benar tersedia.
+- Buat package dan project skeleton.
+- Setup dependency versions yang kompatibel.
+- Buat app launch dan lifecycle.
+- Catat keterbatasan environment.
+
+Acceptance:
+- Project dapat di-build.
+- Aplikasi dapat diluncurkan pada target test yang tersedia.
+- Tidak ada dependency yang tidak tersedia.
+- README build instructions akurat.
+
+MILESTONE 1 — PLAYABLE FOUNDATION
+---------------------------------
+Target produk:
+Fondasi game utuh dengan struktur frontend dan backend/domain yang benar.
+Build distribusi ditargetkan minimal 100 MB melalui konten nyata yang digunakan.
+
+Fitur:
+- Studio/logo identity intro.
+- Loading screen dengan progress yang berasal dari proses nyata.
+- Main menu.
+- New World / Load World / Continue.
+- Settings dasar.
+- World configuration dan seed.
+- Game scene 3D.
+- Terrain organik non-blocky.
+- Satu biome awal yang memiliki variasi lingkungan.
+- First-person dan third-person camera.
+- Player movement, camera collision, touch controls.
+- Interaksi dasar.
+- Satu loop survival inti.
+- Inventory dasar.
+- Save/load world.
+- SHA-256 content/save integrity validation.
+- Error handling dan lifecycle pause/resume.
+- Audio ambience/SFX dasar.
+- Diagnostics dasar.
+
+Tidak termasuk kewajiban Milestone 1:
+- Seluruh dunia final.
+- Semua biome.
+- Multiplayer.
+- Seluruh questline.
+- Seluruh fauna/flora.
+- Simulasi ekonomi global penuh.
+- Photorealistic graphics.
+- Konten endgame lengkap.
+
+Acceptance:
+- New World membuat save baru.
+- Pemain dapat bergerak dan menjelajahi scene.
+- Kamera dapat berganti.
+- Interaksi dan survival loop benar-benar berjalan.
+- Save, tutup aplikasi, lalu load menghasilkan state yang konsisten.
+- Minimal satu rantai simulasi dapat diamati.
+- Build dan ukuran artifact benar-benar diukur.
+- Tidak ada tombol utama yang inert.
+
+MILESTONE 2 — WORLD STREAMING & WORLD GENERATION
+------------------------------------------------
+- Chunk/region streaming.
+- Terrain generation yang lebih luas dan konsisten.
+- Biome blending.
+- Rivers, lakes, caves/underground approach bila layak.
+- Landmark placement.
+- LOD dan memory budget.
+- Seam handling.
+Acceptance:
+Pemain berpindah antarchunk tanpa seam mencolok dan tanpa loading screen
+yang tidak diperlukan. Memory tetap terkendali pada perangkat uji.
+
+MILESTONE 3 — ECOLOGY & ENVIRONMENT
+-----------------------------------
+- Weather/time/season framework.
+- Soil moisture dan vegetation.
+- Fauna population model.
+- Predator/prey relationships.
+- Migration dan habitat.
+- Simulation LOD.
+Acceptance:
+Perubahan kondisi lingkungan menghasilkan konsekuensi yang dapat diamati
+dan tersimpan ketika world dimuat ulang.
+
+MILESTONE 4 — GAMEPLAY DEPTH
+----------------------------
+- Crafting berbasis material.
+- Equipment dan durability.
+- Combat loop.
+- Creature AI.
+- Building system.
+- Skill/progression.
+- Quest/journal.
+Acceptance:
+Sistem memiliki feedback, state persistence, balancing awal, dan test cases.
+
+MILESTONE 5 — CIVILIZATION & MAGIC
+----------------------------------
+- Settlements dan NPC routines.
+- Faction relations.
+- Supply/demand economy.
+- Magic/essence system.
+- Ruins, dungeon, boss encounters.
+Acceptance:
+Interaksi sistem menghasilkan perubahan regional yang konsisten dan dapat
+dilihat melalui gameplay, bukan hanya angka internal.
+
+MILESTONE 6 — CONTENT EXPANSION & POLISH
+----------------------------------------
+- Biome expansion.
+- More creatures, plants, materials, structures.
+- Animation polish.
+- UI/UX refinement.
+- Audio expansion.
+- Accessibility.
+- Graphics settings and device tiers.
+- Performance and memory profiling.
+Acceptance:
+Build stabil, konten terpakai, ukuran terukur, dan regresi diuji.
+
+MILESTONE 7 — RELEASE CANDIDATE
+-------------------------------
+- Full save migration and backup testing.
+- Crash/ANR review.
+- Device compatibility.
+- Security review.
+- Store assets and privacy disclosures if needed.
+- Final performance budgets.
+- Final size report.
+Acceptance:
+Tidak ada blocker kritis yang diketahui; semua klaim fitur cocok dengan build.
+
+QUALITY GATES
+-------------
+Setiap milestone harus melewati:
+1. Build gate — project compile dan package.
+2. Runtime gate — fitur bisa dijalankan.
+3. Persistence gate — state penting tersimpan jika relevan.
+4. Performance gate — profiling dan budget.
+5. UX gate — loading, errors, empty states, feedback.
+6. Test gate — test otomatis/manual yang tersedia.
+7. Documentation gate — instruksi dan batasan diperbarui.
+
+RISIKO DAN MITIGASI
+-------------------
+Risiko: Renderer custom terlalu ambisius.
+Mitigasi: Vertical slice kecil; shader dan terrain dibuktikan lebih dahulu.
+
+Risiko: AI tidak dapat menjalankan emulator/ADB atau melihat hasil visual.
+Mitigasi: Jangan klaim visual telah diverifikasi; sediakan screenshot/test
+evidence bila lingkungan mendukung, dan minta pemeriksaan manual bila tidak.
+
+Risiko: Dunia besar menghabiskan RAM/storage.
+Mitigasi: Streaming, LOD, aggregate simulation, compressed assets.
+
+Risiko: Simulasi deep membuat CPU overload.
+Mitigasi: Simulation LOD, event-driven updates, tick budgets.
+
+Risiko: Target ukuran 100 MB menjadi alasan padding.
+Mitigasi: Hanya konten nyata; laporkan ukuran sebenarnya.
+
+Risiko: Save encryption merusak backup atau menyebabkan kehilangan data.
+Mitigasi: Versioning, authenticated encryption, key lifecycle, recovery,
+export/import yang tervalidasi.
+
+RISIKO KHUSUS ANDROID
+---------------------
+- Lifecycle dapat pause/resume kapan saja.
+- App dapat dihentikan oleh OS.
+- File access Android/data dibatasi oleh versi Android dan file manager.
+- GPU dan dukungan texture format bervariasi.
+- Thermal throttling dapat mengurangi performa.
+- Storage dapat hampir penuh.
+- Device low-memory harus ditangani dengan graceful fallback.
+
+DEFINITION OF DONE
+------------------
+Fitur hanya disebut selesai jika:
+- Kodenya ada dan terintegrasi.
+- Build berhasil.
+- Perilaku dapat dijalankan.
+- Error path ditangani.
+- Data tersimpan jika fitur memerlukan persistence.
+- Test atau bukti manual tersedia.
+- Batasan yang belum diselesaikan disebutkan.

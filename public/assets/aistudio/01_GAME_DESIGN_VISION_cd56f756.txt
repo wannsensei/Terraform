@@ -1,0 +1,306 @@
+TERRAFOLD
+GAME DESIGN VISION — PHASE 1
+============================
+
+1. IDENTITAS PRODUK
+-------------------
+Nama: TERRAFOLD
+Genre: Open-world fantasy survival RPG, sandbox, dan deep world simulation.
+Platform utama: Android.
+Mode kamera: First-person dan third-person.
+Struktur dunia: Seamless open world.
+Arah visual: Fantasy realistis dengan lingkungan organik, atmosferik, dan
+material yang meyakinkan. Bukan voxel/block world dan bukan estetika Minecraft.
+Progresi: Hybrid — gabungan progression yang dirancang developer dan
+emergent progression dari interaksi sistem dunia.
+
+Pilar pengalaman:
+A. EXPLORE — menjelajahi lingkungan luas dengan penemuan yang bermakna.
+B. SURVIVE — mengelola kebutuhan, kondisi, perlengkapan, dan risiko lingkungan.
+C. CREATE — crafting, membangun, memperbaiki, dan mengembangkan tempat tinggal.
+D. DISCOVER — memahami material, ekologi, sihir, sejarah, dan fenomena dunia.
+E. SHAPE — memberi dampak pada wilayah, komunitas, ekonomi, dan ekosistem.
+F. PROGRESS — tumbuh melalui skill, pengetahuan, cerita, dan eksperimen pemain.
+
+High concept:
+Terrafold adalah dunia fantasy yang memiliki sistem alam, kehidupan,
+masyarakat, material, dan fenomena magis yang saling memengaruhi. Pemain
+bukan sekadar menyelesaikan daftar quest; pemain hidup di dalam dunia yang
+dapat berubah karena tindakan pemain maupun proses simulasi dunia itu sendiri.
+
+2. PRINSIP DESAIN
+-----------------
+- Dunia harus terasa hidup, bukan hanya menjadi latar dekoratif.
+- Sistem harus saling berhubungan dan menghasilkan konsekuensi yang terbaca.
+- Kebebasan pemain tetap memiliki batas logis dan biaya.
+- Eksplorasi harus memberi penemuan, bukan hanya jarak tempuh.
+- Visual fantasy harus organik, tidak kubikal, dan memiliki siluet alami.
+- UI harus memiliki identitas visual sendiri dan mudah digunakan di layar sentuh.
+- Sistem berat harus menggunakan simulasi adaptif agar Android tetap stabil.
+- Tidak semua hal harus disimulasikan dengan presisi penuh setiap saat.
+- Fitur tidak boleh hanya berupa tombol atau menu tanpa perilaku nyata.
+- Jangan menjanjikan kualitas AAA atau photorealism tanpa aset, perangkat,
+  pengujian, dan anggaran performa yang membuktikannya.
+
+3. STRUKTUR DUNIA
+-----------------
+Dunia dirancang sebagai seamless open world dengan streaming wilayah.
+Ukuran final dunia belum dikunci. Angka 8 x 8 km bukan batas final. Ukuran
+32 x 32 km pernah dibahas sebagai kandidat eksplorasi desain, tetapi belum
+menjadi komitmen produksi.
+
+Dunia terdiri dari wilayah ekologis dan geografis seperti:
+- Hutan temperate, hutan purba, hutan magis.
+- Padang rumput, dataran tinggi, lembah, dan savana.
+- Pegunungan, tebing, gua, sistem bawah tanah.
+- Rawa, danau, sungai, air terjun, pesisir.
+- Gurun, wilayah kering, kawasan vulkanik.
+- Wilayah dingin, bersalju, dan pegunungan tinggi.
+- Ruins, dungeon, permukiman, jalur perdagangan, dan lokasi misterius.
+- Zona dengan anomali atau fenomena magis.
+
+World generation harus menjaga keterbacaan geografi:
+- Sungai mengikuti kontur dan mengalir menuju cekungan/laut/danau.
+- Biome dipengaruhi elevasi, temperatur, kelembapan, dan geografi.
+- Vegetasi mengikuti kondisi tanah dan iklim.
+- Jalur perjalanan, landmark, dan lokasi penting ditempatkan secara bermakna.
+- Procedural generation tidak boleh menghasilkan dunia acak tanpa komposisi.
+- Lokasi penting dapat dibuat handcrafted atau hybrid agar memiliki kualitas.
+
+Seamless berarti perpindahan antarwilayah tidak memerlukan loading screen
+konvensional yang mengganggu. Secara teknis, terrain, aset, AI, dan simulasi
+tetap dimuat/dihentikan secara bertahap sesuai jarak dan kebutuhan.
+
+4. WORLD SIMULATION
+-------------------
+A. Ekologi
+- Tumbuhan memiliki habitat, kebutuhan air/cahaya/nutrisi, pertumbuhan,
+  dormansi, dan kondisi lingkungan yang sesuai.
+- Hewan memiliki habitat, kebutuhan makanan, perilaku, reproduksi, migrasi,
+  dan respons terhadap ancaman.
+- Predator dan mangsa membentuk hubungan populasi.
+- Populasi tidak harus disimulasikan sebagai setiap individu di seluruh dunia;
+  wilayah jauh dapat memakai model agregat.
+- Perubahan habitat dapat memengaruhi keanekaragaman dan jumlah populasi.
+- Pemulihan alam membutuhkan waktu dan sumber daya.
+
+B. Iklim dan lingkungan
+- Temperatur, kelembapan, hujan, angin, musim, dan kondisi langit.
+- Kelembapan tanah dan ketersediaan air memengaruhi tumbuhan.
+- Aliran air, erosi, genangan, dan kondisi tanah dapat dimodelkan pada tingkat
+  detail yang sesuai.
+- Cuaca ekstrem harus memiliki penyebab/aturan yang konsisten.
+- Siklus siang-malam memengaruhi visibilitas, aktivitas, dan suasana.
+
+C. Ekonomi dan masyarakat
+- Permukiman memiliki kebutuhan, produksi, konsumsi, stok, dan perdagangan.
+- Harga dapat berubah akibat suplai, permintaan, kelangkaan, jarak, dan risiko.
+- Faksi memiliki reputasi, hubungan, kepentingan, dan respons terhadap tindakan.
+- NPC memiliki rutinitas sederhana yang relevan, bukan simulasi individu penuh
+  untuk setiap penduduk di seluruh dunia.
+- Peristiwa lokal dapat memengaruhi perdagangan dan hubungan antarwilayah.
+
+D. Material dan fisika
+Material memiliki properti yang dapat dipakai sistem crafting dan interaksi:
+- Massa/densitas.
+- Kekerasan.
+- Fleksibilitas/elastisitas.
+- Gesekan.
+- Konduktivitas panas/listrik bila relevan.
+- Ketahanan/stabilitas.
+- Reaktivitas dan sifat organik.
+- Respons terhadap temperatur, air, dan kerusakan.
+
+Tidak semua properti harus aktif pada semua objek. Gunakan model data yang
+konsisten dan hindari simulasi mahal tanpa dampak gameplay yang jelas.
+
+E. Sihir dan fenomena fantasy
+Sihir adalah sistem dunia, bukan sekadar efek visual.
+- Energi/essence memiliki sumber, batas, dan aturan.
+- Material tertentu dapat menyimpan atau menyalurkan energi.
+- Fenomena magis dapat memengaruhi ekologi, cuaca lokal, crafting, atau dungeon.
+- Pemakaian sihir memiliki biaya, batas, risiko, dan counterplay.
+- Hindari kekuatan tanpa aturan yang merusak konsistensi dunia.
+
+F. Keterhubungan sistem
+Contoh rantai:
+Curah hujan turun -> kelembapan tanah berkurang -> tanaman tumbuh lebih lambat
+-> herbivora berpindah -> predator mengikuti -> desa kehilangan sumber makanan
+-> suplai pasar menurun -> harga berubah -> pemain dapat membantu, berdagang,
+atau memanfaatkan situasi.
+
+5. SURVIVAL GAMEPLAY
+--------------------
+Kebutuhan survival harus menambah keputusan menarik, bukan menjadi pekerjaan
+repetitif. Pertimbangkan:
+- Kesehatan dan stamina.
+- Kelaparan/energi dan hidrasi dengan tingkat gangguan yang wajar.
+- Suhu tubuh dan perlindungan lingkungan.
+- Kondisi perlengkapan, kelelahan, dan status lingkungan.
+- Shelter, api, makanan, air, perjalanan, dan persiapan ekspedisi.
+- Difficulty settings yang dapat menyesuaikan tekanan survival.
+
+Tidak perlu membuat semua indikator selalu mengganggu layar. Informasi penting
+ditampilkan kontekstual melalui HUD dan menu status.
+
+6. COMBAT DAN INTERAKSI
+-----------------------
+Combat diarahkan menjadi hybrid action RPG:
+- Serangan jarak dekat dan jarak jauh sesuai desain senjata.
+- Sihir dan kemampuan khusus.
+- Dodge, block/parry bila layak, stamina, recovery, dan hit reaction.
+- Musuh memiliki pola dan telegraph yang dapat dipelajari.
+- Animasi serangan, impact, dan reaksi harus sinkron dengan hit detection.
+- Hindari combat yang hanya mengandalkan angka damage tanpa respons visual/audio.
+- Sistem kontrol harus nyaman pada layar sentuh dan dapat dikustomisasi.
+
+Interaksi dunia:
+- Mengambil, memeriksa, menggunakan, memindahkan, memperbaiki, dan membuat objek.
+- Sistem building memiliki placement validation, snap yang wajar, dan preview.
+- Objek penting menyimpan state yang relevan.
+- Destructibility diterapkan selektif pada objek yang memang mendukungnya.
+
+7. CRAFTING DAN BUILDING
+------------------------
+Crafting menggabungkan resep terdefinisi dan eksperimen berbasis material.
+Konsep material dapat menggunakan property vector untuk menghasilkan variasi
+hasil yang konsisten. Jangan menjadikan crafting sebagai kombinasi acak tanpa
+aturan atau umpan balik.
+
+Building:
+- Modular pieces dengan bentuk arsitektural organik.
+- Fondasi, dinding, atap, pintu, jendela, tangga, dan dekorasi.
+- Validasi kestabilan sederhana sesuai kebutuhan.
+- Biaya material dan proses konstruksi.
+- Save/load struktur pemain.
+- Bangunan harus menyatu secara visual dengan terrain.
+
+8. PROGRESSION HYBRID
+---------------------
+Structured progression:
+- Main story dan side quests.
+- Dungeon, boss, milestone eksplorasi.
+- Unlock skill, kemampuan, resep, dan teknologi.
+- Pengetahuan tentang dunia dan sihir.
+
+Emergent progression:
+- Menemukan resep/material.
+- Membangun tempat tinggal atau basis.
+- Mengembangkan relasi dengan NPC/faksi.
+- Mengubah ekonomi atau ekologi wilayah.
+- Menemukan cara bermain melalui eksperimen.
+- Menetapkan tujuan personal.
+
+Story tidak boleh memaksa pemain mengikuti satu jalur untuk menikmati sandbox.
+
+9. UI/UX — OUT OF GAME
+----------------------
+Startup flow:
+1. Splash/identity: logo Terrafold dan identitas studio orisinal.
+2. Loading: artwork, progress nyata, status pemuatan, dan tips opsional.
+3. Main menu/lobby.
+4. World selection dan world creation.
+5. Settings, accessibility, controls, audio, graphics.
+6. Credits dan informasi versi.
+
+Main menu yang direncanakan:
+- Continue.
+- New World.
+- Load World.
+- Settings.
+- Profile/Player.
+- Credits.
+- Exit, jika relevan dengan lifecycle Android.
+
+World creation:
+- Nama dunia.
+- Seed opsional.
+- Difficulty.
+- Pengaturan generasi yang memang didukung.
+- Ringkasan biome/preview jika dapat dibuat dengan benar.
+- Slot save dan informasi ukuran data.
+
+10. UI/UX — IN GAME
+-------------------
+- HUD minimal tetapi informatif.
+- Touch controls dapat dipindah, diubah ukuran, dan disesuaikan.
+- Inventory, crafting, equipment, map, journal, skills, settings.
+- Atlas untuk geografi dan penemuan.
+- Ecology/field guide untuk informasi makhluk dan tumbuhan.
+- Market/trade untuk ekonomi.
+- Quest/Chronicle untuk tujuan dan catatan dunia.
+- Interaksi menu memiliki transisi, feedback, loading state, dan error state.
+- UI harus memiliki tipografi, spacing, hierarchy, ikon, animasi, dan tema
+  visual yang konsisten.
+- Aksesibilitas: ukuran teks, kontras, sensitivitas kamera, dan opsi kontrol.
+
+11. KAMERA DAN ANIMASI
+----------------------
+- First-person dan third-person dapat dipilih.
+- Perpindahan kamera harus halus dan tidak memindahkan posisi pemain secara
+  tidak konsisten.
+- Third-person memiliki kamera collision/obstruction handling.
+- Animasi locomotion: idle, walk, run, jump, land, crouch bila didukung.
+- Combat animation dan hit reaction.
+- Interaksi objek dan building.
+- Makhluk memiliki gerak sesuai anatomi/siluet.
+- Vegetasi bereaksi terhadap angin secara hemat GPU.
+- Air, cuaca, kabut, partikel, dan pencahayaan memiliki kualitas konsisten.
+- UI transitions, modal, hover/focus, selection, loading, dan feedback.
+- Jangan mengandalkan animasi palsu yang tidak terhubung dengan gameplay state.
+
+12. VISUAL DIRECTION
+--------------------
+Fantasy realistis, atmosferik, dan organik.
+Prioritas:
+- Terrain halus dan alami.
+- Gunung, tebing, bukit, lembah dengan siluet yang masuk akal.
+- Pohon dan vegetasi dengan bentuk organik.
+- Material tanah, batu, kayu, logam, air, dan kain yang mudah dibedakan.
+- Pencahayaan dan bayangan sesuai batas perangkat.
+- Fog, atmospheric perspective, sky, dan siklus waktu.
+- Model karakter/makhluk dengan proporsi dan siluet konsisten.
+
+Larangan visual:
+- Terrain kubus sebagai gaya utama.
+- Pohon berbentuk balok/kubus.
+- Gunung berbentuk tumpukan kubus.
+- Semua objek memakai bentuk low-poly kotak tanpa alasan artistik.
+- Menyebut grafis photorealistic/AAA tanpa bukti.
+
+13. AUDIO
+----------
+- Ambience berbeda untuk biome.
+- Langkah kaki berdasarkan permukaan.
+- Cuaca, air, api, fauna, interaksi, combat, UI.
+- Musik adaptif bila layak.
+- Volume terpisah untuk master/music/SFX/ambience.
+- Audio harus hemat storage dan memory.
+
+14. IDENTITAS DAN BRANDING
+--------------------------
+Terrafold harus memiliki identitas produk dan studio sendiri.
+Jangan menampilkan "Made by Gemini", nama model AI, atau branding AI sebagai
+kredit pembuat game. Kredit developer harus mengikuti identitas yang diberikan
+pemilik proyek. Jangan mengarang nama perusahaan atau kontributor.
+
+15. UKURAN DAN KONTEN
+---------------------
+Target akhir ukuran aplikasi: 500 MB sampai 4 GB.
+Target Milestone 1: build distribusi minimal 100 MB, dengan syarat seluruh data
+tersebut adalah konten/aset/komponen nyata yang digunakan game.
+Jangan membuat file padding, file acak, duplikasi aset, atau konten tidak
+terpakai hanya untuk memenuhi angka.
+Laporkan ukuran APK/AAB, ukuran download, ukuran install, dan ukuran data
+tambahan secara terpisah bila tersedia.
+
+16. DEFINISI PENGALAMAN YANG BERHASIL
+-------------------------------------
+Pemain dapat:
+- Memulai game dan memahami identitasnya.
+- Membuat atau memuat dunia.
+- Menjelajahi wilayah seamless yang benar-benar berjalan.
+- Berinteraksi dengan objek dan sistem survival inti.
+- Menyaksikan setidaknya satu rantai simulasi yang dapat diamati.
+- Menyimpan, menutup, dan memuat ulang dunia tanpa kehilangan state penting.
+- Menggunakan UI yang dirancang untuk perangkat Android.

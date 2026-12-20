@@ -1,0 +1,6 @@
+{
+  "name": "TERRAFOLD",
+  "description": "Open-world fantasy survival RPG, sandbox, and adaptive world simulation built with Kotlin, Jetpack Compose, and OpenGL ES 3.0.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

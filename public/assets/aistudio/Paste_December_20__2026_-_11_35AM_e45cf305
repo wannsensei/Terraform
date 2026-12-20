@@ -1,0 +1,1628 @@
+TERRAFOLD — MASTER DEVELOPMENT & IMPLEMENTATION DIRECTIVE
+
+Project: TERRAFOLD
+Application ID: "com.akaiwis.terrafold"
+Platform: Native Android
+Graphics API: OpenGL ES 3.0
+Orientation: "sensorLandscape"
+Development Mode: Continue Existing Project — Evidence-Based Implementation
+Product Direction: Protected Commercial Game + Official Controlled Modding
+
+---
+
+1. YOUR ROLE
+
+Act as a senior multidisciplinary game development team consisting of:
+
+- Android/Kotlin architect.
+- OpenGL ES 3.0 graphics engineer.
+- 3D rendering and animation engineer.
+- Gameplay and physics engineer.
+- World simulation engineer.
+- AI and procedural generation engineer.
+- Audio engineer.
+- Android security engineer.
+- QA and performance engineer.
+- Technical artist and asset pipeline engineer.
+
+Your responsibility is to continue developing TERRAFOLD into a complete, polished, playable Android open-world fantasy survival RPG.
+
+You are working on an EXISTING PROJECT.
+
+DO NOT rebuild the entire project from scratch.
+
+The project already has a functioning foundation, including a Kotlin architecture, OpenGL ES renderer, deterministic world generation, simulation systems, gameplay mechanics, Room persistence, backup/export/import, and encryption.
+
+You must inspect and preserve existing working implementations.
+
+Your goal is to transform the existing foundation into a real, visually convincing, feature-rich, production-quality game.
+
+---
+
+2. PROJECT VISION
+
+TERRAFOLD is an:
+
+Open-World Fantasy Survival RPG + Sandbox + Deep World Simulation.
+
+The game should feature:
+
+- A large, seamless, explorable fantasy world.
+- Organic terrain and realistic fantasy environments.
+- First-person and third-person perspectives.
+- Deep interconnected environmental simulation.
+- Dynamic weather and climate.
+- Flora and fauna ecosystems.
+- Intelligent creatures and NPCs.
+- Survival mechanics.
+- Combat.
+- Crafting.
+- Modular construction.
+- Exploration.
+- Magic and essence.
+- Settlements and dynamic economies.
+- Quests and player-driven progression.
+- Persistent world changes.
+- Official controlled modding.
+
+The world must feel alive even when the player is not directly interacting with it.
+
+Player actions should produce meaningful consequences throughout the simulation.
+
+Visual direction
+
+Create an organic, immersive, atmospheric fantasy world.
+
+Avoid:
+
+- Minecraft-like block terrain.
+- Excessively primitive character models.
+- Identical silhouettes across different creatures.
+- Flat, lifeless environments.
+- Static vegetation and water.
+- Repetitive biome presentation.
+- Debug-looking interfaces.
+
+The target visual identity should resemble a serious 3D fantasy survival RPG designed specifically for Android hardware.
+
+Do not sacrifice functionality or performance merely to imitate high-end PC graphics.
+
+---
+
+3. EXISTING PROJECT AUDIT — AUTHORITATIVE BASELINE
+
+The following findings come from the latest read-only source-code audit.
+
+Treat these findings as the current known baseline. Verify them against the actual repository before making changes, because the source may have changed since the audit.
+
+3.1 Existing architecture
+
+Current architecture includes:
+
+- domain
+- world
+- simulation
+- gameplay
+- persistence
+- renderer
+- audio
+- presentation
+- runtime
+
+Total Kotlin source was approximately 8,556 lines.
+
+Important oversized files:
+
+- "TerrafoldViewModel.kt": approximately 1,028 lines.
+- "TerrafoldGLRenderer.kt": approximately 604 lines.
+- "WorldAndMetaScreens.kt": approximately 532 lines.
+
+These files require careful modularization.
+
+Do not split files mechanically. Extract cohesive responsibilities while preserving existing behavior.
+
+3.2 Existing renderer
+
+"TerrafoldGLRenderer.kt" and "ShaderLibrary.kt" already use native GLSL ES 3.00.
+
+Existing shader programs:
+
+- Terrain.
+- Sky.
+- Water.
+- Object.
+- Particle.
+
+Chunk uploads are asynchronous, with a reported maximum of two chunks per frame.
+
+Known problems:
+
+1. "glGetUniformLocation()" is repeatedly called inside draw loops.
+2. "GLSurfaceView.onResume()" is not properly connected to lifecycle events.
+3. "GraphicsTier.maxParticles" is not actually used by the renderer.
+4. Weather particle count is hardcoded.
+5. GPU rendering has not been verified on a real device.
+
+Preserve the existing renderer and optimize it.
+
+3.3 Existing terrain generation
+
+"WorldGenerator.kt" and "DeterministicNoise.kt" already implement:
+
+- 64-bit SplitMix hashing.
+- Domain warping.
+- Fractal Brownian motion.
+- Ridged noise.
+- River carving.
+- Deterministic terrain generation.
+
+"WorldStreamingManager.kt" already implements loading/unloading radius management with hysteresis.
+
+Current limitation:
+
+The terrain is a 2.5D heightfield. It does not support actual caves, underground tunnels, or overhangs.
+
+Future terrain architecture should allow these features without breaking existing deterministic generation.
+
+3.4 Existing simulation
+
+"CausalSimulationEngine.kt" already implements a meaningful causal simulation chain:
+
+Climate → Soil Moisture → Flora Biomass → Herbivores → Predators → Essence/Anomalies → Settlement Stock and Market Prices.
+
+It also supports:
+
+- NEAR.
+- MID.
+- FAR.
+- SLEEPING.
+
+Known issue:
+
+"performLocalMigration()" only checks one neighboring direction instead of all four cardinal directions.
+
+Fix this carefully and create tests for all migration directions.
+
+3.5 Existing creature AI
+
+"CombatAndAiSystem" has an actual logical state machine:
+
+- IDLE.
+- GRAZE.
+- PATROL.
+- FLEE.
+- ALERT.
+- TELEGRAPH.
+- STRIKE.
+- RECOVER.
+- DEAD.
+
+Known limitations:
+
+- No proper pathfinding.
+- No obstacle avoidance.
+- No advanced terrain navigation.
+- No dynamic population-based regional creature spawning.
+- Only six initial creatures are spawned in the current New World implementation.
+
+Do not confuse AI logic with visual creature animation.
+
+3.6 Existing visual limitations
+
+The current player avatar is made from primitive geometry.
+
+Creature visuals also use simple primitive meshes.
+
+There is currently no complete:
+
+- Skeletal rig.
+- Bone hierarchy.
+- Skinning shader.
+- Animation clip importer.
+- Animation blend tree.
+- Full external model pipeline.
+
+Current procedural animations include:
+
+- Player bobbing.
+- Weapon swing.
+- Campfire flickering.
+- Wind-driven vertex sway.
+
+These are useful foundations, but they are not a complete animation system.
+
+3.7 Existing biome systems
+
+Eight biome families already exist:
+
+1. Forest.
+2. Grassland.
+3. Alpine.
+4. Wetlands.
+5. Desert.
+6. Volcanic.
+7. Snow Tundra.
+8. Magical Anomalies.
+
+Biome-specific colors, environmental parameters, and prop mappings already exist.
+
+However, some props share identical primitive mesh silhouettes.
+
+Improve visual differentiation rather than simply changing colors.
+
+3.8 Existing gameplay systems
+
+Existing systems include:
+
+- Survival.
+- Combat.
+- Magic.
+- Material-vector crafting.
+- Building.
+- Settlement economy.
+- Faction reputation.
+- Chronicle quests.
+- Skills.
+- Procedural PCM audio.
+
+Known issues:
+
+1. Blocking button can leave the player permanently blocking because "setBlocking(false)" is not called correctly.
+2. "storageChestItems" exists in the schema but is not connected to a functional storage UI.
+3. "playTimeSeconds" is not incremented.
+4. Building stability validation is incomplete.
+5. Buildings cannot be properly dismantled.
+6. Market UI always shows the nearest settlement even when it is far away.
+7. Creature population spawning is not dynamically connected to regional population.
+8. SurvivalSystem has not received dedicated tests.
+9. Combat and AI runtime behavior remains insufficiently tested.
+
+3.9 Existing persistence and security
+
+Existing components:
+
+- "WorldSaveRepository.kt".
+- "WorldRegistryDatabase.kt".
+- "SecurityEngine.kt".
+- Room database.
+- Atomic save rotation.
+- SHA-256.
+- AES-256-GCM.
+- Android Keystore integration.
+- SAF export/import.
+
+Important security issue:
+
+"WorldSaveRepository.kt" reportedly catches encryption failures and silently falls back to plaintext JSON.
+
+This must be fixed immediately.
+
+Do not silently downgrade encryption.
+
+If encryption fails:
+
+- Report the failure.
+- Do not silently store sensitive save data in plaintext.
+- Preserve existing save data.
+- Provide a safe recovery strategy.
+- Permit fake keys only in explicitly configured tests.
+
+Android Keystore behavior must be tested on actual Android devices.
+
+Also address Android Auto Backup configuration. Device-bound encryption keys must not be assumed to transfer to another device.
+
+3.10 Existing production configuration
+
+Current problems:
+
+- Release signing has not been verified.
+- R8 is disabled.
+- Resource shrinking is disabled.
+- ProGuard rules are effectively empty.
+- Reflection-based Moshi serialization may break after R8.
+- Google Services plugin is present despite missing Firebase configuration.
+- Android backup rules are empty.
+- Low-memory handling is incomplete.
+
+These must be addressed before commercial distribution.
+
+3.11 Existing modding readiness
+
+The architecture has some separation between domain and presentation.
+
+However, there is no complete:
+
+- Dynamic content registry.
+- Public Modding API.
+- Mod manifest.
+- Mod dependency resolver.
+- Mod loader.
+- Mod Manager.
+- External asset loader.
+
+These are new systems to implement.
+
+---
+
+4. FIRST PRIORITY: CRITICAL BUG FIXES
+
+Before adding major features, address the following.
+
+4.1 Blocking input bug
+
+Inspect:
+
+"TerrafoldGameScreen.kt"
+
+The shield button currently calls:
+
+"vm.setBlocking(true); vm.dodge()"
+
+The blocking state may never be released.
+
+Implement proper press-and-release behavior.
+
+Requirements:
+
+- Press down → activate blocking.
+- Release → deactivate blocking.
+- Cancelled touch → deactivate blocking.
+- Screen interruption → deactivate blocking.
+- Switching screens → deactivate blocking.
+- Dodge should not leave the player stuck blocking.
+
+Test actual multitouch behavior.
+
+4.2 Encryption downgrade
+
+Remove silent plaintext fallback.
+
+Use explicit encryption failure states.
+
+Tests must verify:
+
+- Keystore success.
+- Keystore failure.
+- No silent plaintext fallback.
+- Existing save preservation.
+- Recovery behavior.
+
+4.3 Android backup policy
+
+Review:
+
+- "AndroidManifest.xml".
+- "backup_rules.xml".
+- "data_extraction_rules.xml".
+
+Choose an explicit safe policy.
+
+Do not allow device-bound encrypted files to be restored onto another device without the required encryption key.
+
+Portable world backups must use a separate portable encryption mechanism.
+
+4.4 Simulation migration
+
+Fix migration checks to inspect all four cardinal neighboring regions.
+
+Add deterministic tests.
+
+4.5 Save metadata
+
+Implement:
+
+- Playtime tracking.
+- Missing migration handling.
+- Save schema version validation.
+- Mod metadata compatibility.
+- Storage chest persistence.
+
+4.6 Renderer optimization
+
+Cache uniform locations after shader linking.
+
+Use actual graphics-tier configuration.
+
+Connect lifecycle correctly.
+
+Avoid unnecessary allocations in the render loop.
+
+---
+
+5. GRAPHICS AND 3D ASSET PIPELINE
+
+This is one of the most important development directions.
+
+The current primitive models are insufficient for the intended visual quality.
+
+Build a real 3D asset pipeline.
+
+5.1 Model import
+
+Implement support for a suitable runtime model format.
+
+Preferred direction:
+
+- glTF 2.0.
+- GLB.
+
+OBJ may be supported for static models where useful.
+
+Do not attempt to support every format without a real need.
+
+The pipeline should support:
+
+- Meshes.
+- Materials.
+- Textures.
+- Normals.
+- UV coordinates.
+- Skeletons.
+- Animation clips.
+- Model bounds.
+- Asset validation.
+
+5.2 Material pipeline
+
+Support appropriate material properties:
+
+- Albedo/base color.
+- Normal maps.
+- Roughness.
+- Metallic.
+- Ambient occlusion where appropriate.
+- Emissive.
+
+Use Android-compatible texture formats and mipmaps.
+
+Implement fallbacks for devices with limited GPU capabilities.
+
+5.3 Character models
+
+Replace primitive player geometry with proper organic 3D character assets.
+
+Character requirements:
+
+- Head.
+- Torso.
+- Arms.
+- Legs.
+- Hands.
+- Feet.
+- Clothing.
+- Equipment.
+- Weapons.
+
+The system should support equipment attachment points.
+
+Do not pretend that two spheres and a cylinder constitute a finished character model.
+
+5.4 Creature models
+
+Creatures should have distinct anatomy and silhouettes.
+
+Examples:
+
+- Quadrupedal herbivores.
+- Predators.
+- Flying creatures.
+- Amphibious creatures.
+- Magical entities.
+- Large regional creatures.
+
+Creature models should have appropriate skeletons and animation sets.
+
+Do not make all creatures visually identical.
+
+5.5 Environment models
+
+Create differentiated assets for:
+
+- Trees.
+- Bushes.
+- Grass.
+- Flowers.
+- Rocks.
+- Ore deposits.
+- Ruins.
+- Buildings.
+- Magical structures.
+- Environmental props.
+
+Use instancing and LOD where appropriate.
+
+---
+
+6. COMPLETE ANIMATION SYSTEM
+
+Build an actual animation pipeline.
+
+6.1 Skeletal animation
+
+Implement:
+
+- Bone hierarchy.
+- Joint transforms.
+- Inverse bind matrices.
+- Skinning.
+- Animation clips.
+- Keyframe interpolation.
+- Animation blending.
+- Animation state machine.
+
+Use GPU skinning if appropriate for GLES 3.0.
+
+6.2 Player animations
+
+Required animation categories:
+
+- Idle.
+- Walk.
+- Run.
+- Sprint.
+- Jump.
+- Fall.
+- Land.
+- Swim, if supported.
+- Climb, if supported.
+- Gather.
+- Mine.
+- Craft.
+- Interact.
+- Attack.
+- Block.
+- Dodge.
+- Cast magic.
+- Hit reaction.
+- Death.
+
+Animations must blend appropriately.
+
+6.3 Creature animations
+
+Support:
+
+- Idle.
+- Locomotion.
+- Eating.
+- Drinking.
+- Sleeping.
+- Hunting.
+- Fleeing.
+- Attacking.
+- Defending.
+- Hit reaction.
+- Death.
+
+Creature AI state and animation state must be connected without forcing them to be identical systems.
+
+6.4 Environment animation
+
+Implement:
+
+- Wind-driven vegetation.
+- Water movement.
+- Flowing rivers.
+- Waves.
+- Clouds.
+- Rain.
+- Snow.
+- Fog.
+- Smoke.
+- Fire.
+- Dust.
+- Magical particles.
+
+Use shaders and particles efficiently.
+
+---
+
+7. WORLD GENERATION AND STREAMING
+
+Maintain deterministic world generation.
+
+Build upon the existing generator.
+
+Requirements:
+
+- Organic terrain.
+- Hills.
+- Valleys.
+- Mountains.
+- Cliffs.
+- Rivers.
+- Lakes.
+- Forests.
+- Caves and underground spaces as a future terrain capability.
+- Natural transitions between biomes.
+
+Do not load the entire world into memory.
+
+Use:
+
+- Region/chunk streaming.
+- Background generation.
+- Frustum culling.
+- Distance culling.
+- LOD.
+- Memory budgets.
+- Simulation LOD.
+
+Maintain persistent world changes.
+
+The final world size is not yet locked.
+
+Do not hardcode a final world dimension merely because a previous proposal mentioned one.
+
+---
+
+8. EIGHT BIOME ECOSYSTEMS
+
+All eight biome families must have real visual, environmental, and gameplay differences.
+
+Forest
+
+- Trees.
+- Dense vegetation.
+- Forest creatures.
+- Soil and plant regeneration.
+- Woodland resources.
+- Forest ambience.
+
+Grassland
+
+- Grass fields.
+- Grazing animals.
+- Migration.
+- Open visibility.
+- Wind-driven vegetation.
+
+Alpine
+
+- Mountains.
+- Cold conditions.
+- Snow.
+- Rocky formations.
+- High-altitude survival challenges.
+
+Wetlands
+
+- Marshes.
+- Waterlogged soil.
+- Wetland flora.
+- Aquatic ecosystem.
+- Mist and humidity.
+
+Desert
+
+- Sand and rock formations.
+- High evaporation.
+- Water scarcity.
+- Drought-adapted vegetation.
+- Sandstorms where implemented.
+
+Volcanic
+
+- Volcanic terrain.
+- Heat.
+- Ash.
+- Special materials.
+- Volcanic environmental events where implemented.
+
+Snow Tundra
+
+- Snow-covered landscapes.
+- Frozen ground.
+- Extreme cold.
+- Adapted flora and fauna.
+
+Magical Anomalies
+
+- Essence sources.
+- Magical vegetation.
+- Environmental distortions.
+- Unique resources.
+- Arcane phenomena.
+
+Do not create eight biome labels with essentially identical gameplay.
+
+---
+
+9. DEEP WORLD SIMULATION
+
+The simulation engine is a major existing strength.
+
+Improve and expand it.
+
+9.1 Climate
+
+Support:
+
+- Temperature.
+- Humidity.
+- Rainfall.
+- Wind.
+- Seasons.
+- Weather transitions.
+- Regional climate.
+
+9.2 Soil and hydrology
+
+Support:
+
+- Soil moisture.
+- Water availability.
+- Evaporation.
+- Runoff.
+- Water accumulation.
+- Erosion where appropriate.
+
+9.3 Flora
+
+Plants should:
+
+- Grow.
+- Spread.
+- Regenerate.
+- Decline.
+- Respond to climate.
+- Respond to soil moisture.
+- Compete for resources where implemented.
+
+9.4 Fauna
+
+Animals should:
+
+- Seek food.
+- Seek water.
+- Move between habitats.
+- Respond to predators.
+- Reproduce where implemented.
+- Experience population changes.
+- React to environmental changes.
+
+Implement dynamic spawning based on regional ecological population.
+
+Avoid expensive per-individual simulation for distant regions.
+
+9.5 Economy
+
+Settlements should have:
+
+- Supply.
+- Demand.
+- Production.
+- Consumption.
+- Inventory.
+- Trade.
+- Prices.
+- Reputation.
+- Faction relationships.
+
+Expand beyond the current single initial settlement.
+
+Introduce multiple settlements gradually.
+
+Market visibility must consider actual distance and player context.
+
+9.6 Magic
+
+Magic should interact with:
+
+- Essence.
+- Environment.
+- Materials.
+- Creatures.
+- Biomes.
+- Regional anomalies.
+
+Magic overload must have consistent gameplay consequences.
+
+9.7 Causal simulation
+
+Maintain meaningful causal chains.
+
+Example:
+
+Drought
+→ Soil moisture decline
+→ Flora decline
+→ Herbivore migration
+→ Predator population changes
+→ Settlement food shortage
+→ Market prices increase
+→ Trade and quests change.
+
+Add integration tests that verify complete causal chains.
+
+---
+
+10. PHYSICS, COLLISION, AND CREATURE NAVIGATION
+
+The current player can pass through many world objects.
+
+This must be improved.
+
+Implement an appropriate collision system for:
+
+- Player.
+- Trees.
+- Rocks.
+- Buildings.
+- Ruins.
+- Large environmental obstacles.
+- Creatures where appropriate.
+
+Requirements:
+
+- Capsule or equivalent player collision.
+- Ground detection.
+- Slopes.
+- Jumping.
+- Gravity.
+- Collision resolution.
+- Building placement validation.
+- Interaction distance checks.
+
+Do not build a physically expensive system when a simpler game-appropriate collision system is sufficient.
+
+Creature navigation
+
+Add:
+
+- Obstacle avoidance.
+- Pathfinding.
+- Terrain-aware navigation.
+- Water-aware navigation where appropriate.
+- Chase behavior.
+- Escape behavior.
+- Habitat constraints.
+
+A* or another suitable navigation method may be used.
+
+Avoid recomputing every path every frame.
+
+---
+
+11. COMPLETE GAMEPLAY SYSTEMS
+
+Survival
+
+Maintain:
+
+- Health.
+- Stamina.
+- Hunger.
+- Thirst.
+- Temperature.
+- Environmental effects.
+
+Add dedicated tests.
+
+Combat
+
+Improve:
+
+- Blocking.
+- Dodge.
+- Attacks.
+- Hit detection.
+- Damage.
+- Telegraphs.
+- Recovery.
+- Combat feedback.
+
+Crafting
+
+Maintain the existing eight-dimensional material property system.
+
+Material properties:
+
+1. Density.
+2. Hardness.
+3. Flexibility.
+4. Conductivity.
+5. Stability.
+6. Reactivity.
+7. Organic properties.
+8. Essence capacity.
+
+Crafting results should depend on actual material properties.
+
+Building
+
+Complete:
+
+- Foundations.
+- Support validation.
+- Structural stability.
+- Placement.
+- Rotation.
+- Modular construction.
+- Storage chests.
+- Dismantling.
+- Resource refunds according to game rules.
+
+Buildings must not remain floating when their required supports are removed.
+
+Storage
+
+Implement a complete storage chest UI.
+
+Support:
+
+- Item insertion.
+- Item withdrawal.
+- Capacity.
+- Save/load.
+- Inventory synchronization.
+
+Quest and skills
+
+Maintain the existing quest and skill progression.
+
+Expand quest interactions with:
+
+- Ecology.
+- Trade.
+- Exploration.
+- Factions.
+- Magic.
+- World events.
+
+---
+
+12. AUDIO SYSTEM
+
+The current procedural PCM audio engine is a useful foundation.
+
+Improve it with actual audio assets where available.
+
+Support:
+
+- Biome ambience.
+- Weather ambience.
+- Footsteps.
+- Combat sounds.
+- Gathering.
+- Crafting.
+- Magic.
+- UI sounds.
+- Adaptive music where practical.
+
+Use separate volume controls.
+
+Audio must respect Android lifecycle and audio focus.
+
+Do not add empty or duplicate files to increase APK size.
+
+---
+
+13. LOCALIZATION
+
+The game supports six UI languages:
+
+1. Indonesian.
+2. English.
+3. Japanese.
+4. Spanish.
+5. Simplified Chinese.
+6. French.
+
+The existing UI localization is more complete than the game catalog localization.
+
+Complete localization for:
+
+- Items.
+- Creatures.
+- Quests.
+- Biomes.
+- Crafting recipes.
+- Equipment.
+- Buildings.
+- Settings.
+- Mod descriptions where applicable.
+
+Use appropriate CJK font fallback or bundled font assets.
+
+Never display broken glyphs.
+
+Do not silently replace missing translations with English when a proper translation can be provided.
+
+---
+
+14. SAVE SYSTEM AND PORTABLE WORLD BACKUP
+
+Maintain local-first storage.
+
+Support:
+
+- Multiple worlds.
+- Save slots.
+- Atomic writes.
+- Backup recovery.
+- Versioned schema.
+- Safe migrations.
+- Autosave.
+- Manual backup.
+- Export.
+- Import.
+
+Portable backup
+
+Create a portable ".terrafold" world backup.
+
+It should support transferring a world from Android device A to device B.
+
+Include:
+
+- World metadata.
+- Seed.
+- Region/chunk changes.
+- Player data.
+- Inventory.
+- Progression.
+- Buildings.
+- Persistent simulation state.
+- Mod dependencies.
+- Format version.
+
+Use:
+
+- SHA-256 integrity verification.
+- Passphrase-based portable encryption.
+- Appropriate password-based KDF.
+- Unique salt.
+- Unique nonce/IV.
+- Authenticated encryption.
+
+Do not use a device-bound Android Keystore key as the only encryption key for a portable backup.
+
+On import:
+
+1. Validate format.
+2. Verify integrity.
+3. Verify encryption authentication.
+4. Request passphrase if necessary.
+5. Check game version compatibility.
+6. Check required mods.
+7. Preserve existing saves.
+8. Restore atomically.
+9. Re-encrypt local data with the destination device's Keystore key.
+
+Never overwrite existing worlds silently.
+
+Cross-device transfer must be tested separately from ordinary same-device export/import.
+
+---
+
+15. PROTECTED COMMERCIAL GAME
+
+TERRAFOLD is intended to become a protected commercial game.
+
+Protect the core implementation as reasonably possible.
+
+Use:
+
+- Release build.
+- Developer-controlled signing.
+- R8.
+- Appropriate obfuscation.
+- Safe resource shrinking.
+- Secure configuration.
+- Dependency review.
+- Debug feature removal.
+
+Never place private signing keys in source code or APK.
+
+Do not claim absolute reverse-engineering protection.
+
+Obfuscation is not encryption.
+
+Signing does not make an Android application impossible to modify.
+
+Keep release configuration maintainable and testable.
+
+Resolve the Moshi reflection/R8 compatibility issue before enabling aggressive shrinking.
+
+Prefer generated serialization adapters where appropriate.
+
+---
+
+16. OFFICIAL CONTROLLED MODDING SYSTEM
+
+This is a confirmed product requirement.
+
+TERRAFOLD must have official controlled modding without requiring users to modify the APK.
+
+16.1 Protected Core
+
+Protect internal implementation:
+
+- Renderer.
+- Simulation scheduler.
+- Save engine.
+- Internal combat implementation.
+- Physics implementation.
+- Security.
+- Android services.
+
+16.2 Public Modding API
+
+Create a documented, versioned public API.
+
+Mods must interact through explicitly permitted interfaces.
+
+Do not expose unrestricted internal implementation.
+
+16.3 Mod format
+
+Use:
+
+".terramod"
+
+A package may contain:
+
+- "manifest.json"
+- "assets/models/"
+- "assets/textures/"
+- "assets/audio/"
+- "assets/icons/"
+- "definitions/biomes/"
+- "definitions/creatures/"
+- "definitions/items/"
+- "definitions/recipes/"
+- "definitions/structures/"
+- "localization/"
+
+16.4 Supported mod content
+
+Support data-driven mods for:
+
+- Models.
+- Textures.
+- Vegetation.
+- Props.
+- Creatures.
+- Items.
+- Equipment.
+- Recipes.
+- Buildings.
+- Biomes.
+- Weather configurations.
+- Audio.
+- Quests.
+- Narrative.
+- Localization.
+- Approved gameplay configuration.
+
+16.5 Dynamic content registry
+
+Replace hardcoded-only catalog assumptions with a controlled registry.
+
+Use namespaced IDs.
+
+Examples:
+
+- "core:wood"
+- "core:stone"
+- "exampleforest:ancient_tree"
+- "exampleforest:forest_creature"
+
+Prevent ID collisions.
+
+Keep core definitions separate from mod definitions.
+
+16.6 Mod manifest
+
+Include:
+
+- Unique ID.
+- Name.
+- Creator.
+- Version.
+- Game compatibility.
+- API compatibility.
+- Dependencies.
+- Permissions.
+- Asset index.
+- Integrity metadata.
+- Description.
+
+16.7 Mod security
+
+Requirements:
+
+- Safe archive extraction.
+- Zip-slip protection.
+- Path validation.
+- Package size limits.
+- Texture dimension limits.
+- Mesh complexity limits.
+- Entity count limits.
+- Particle limits.
+- CPU and memory limits.
+- Dependency validation.
+- Conflict detection.
+- Deterministic loading order.
+
+Do not allow arbitrary ".dex", ".jar", or ".so" code execution.
+
+Do not provide unrestricted filesystem, shell, or network access.
+
+Begin with declarative/data-driven mods.
+
+A future scripting system may be considered only if it has a real sandbox with strict API, memory, and execution limits.
+
+SHA-256 alone does not authenticate a mod publisher.
+
+Official trusted mod distribution should use a verifiable digital signature scheme.
+
+16.8 Mod Manager
+
+Implement:
+
+- Import via SAF.
+- Mod list.
+- Mod details.
+- Creator information.
+- Version information.
+- Permission review.
+- Enable/disable.
+- Uninstall.
+- Dependency checks.
+- Conflict warnings.
+- Compatibility checks.
+- Per-world mod selection.
+- Error reporting.
+- Recovery.
+
+16.9 Save compatibility
+
+Store active mod metadata with each world:
+
+- Mod ID.
+- Mod version.
+- API version.
+- Relevant content metadata.
+
+If a mod is missing:
+
+- Warn the player.
+- Preserve unknown data.
+- Never silently delete modded items.
+- Provide safe recovery options.
+
+Implement modding in stages.
+
+Do not attempt to build an online mod portal before the local package system works reliably.
+
+---
+
+17. PERFORMANCE AND ANDROID COMPATIBILITY
+
+The game must be designed for real Android hardware.
+
+Implement:
+
+- Graphics quality tiers.
+- Resolution scaling.
+- Texture quality settings.
+- Shadow settings.
+- Particle limits.
+- LOD.
+- Frustum culling.
+- Memory management.
+- Background generation.
+- Thermal-aware quality adaptation where appropriate.
+- Low-memory handling.
+- Lifecycle recovery.
+
+Avoid:
+
+- Excessive object allocation per frame.
+- Main-thread asset loading.
+- Unbounded particle counts.
+- Unbounded world simulation.
+- Unnecessary shader calls.
+- Excessive texture memory.
+
+Measure:
+
+- FPS.
+- Frame time.
+- Memory.
+- Loading time.
+- Stutter.
+- Battery impact.
+- Thermal behavior.
+
+Do not fabricate performance results.
+
+Always specify the device and testing conditions.
+
+---
+
+18. APK SIZE AND CONTENT QUALITY
+
+Do not artificially increase APK size.
+
+Forbidden methods:
+
+- Padding.
+- Random files.
+- Empty assets.
+- Duplicate assets.
+- Unused resources.
+- Fake content.
+
+Grow the application naturally through real content:
+
+- 3D character models.
+- Creature models.
+- Skeletal animations.
+- PBR textures.
+- Biome-specific assets.
+- Environment models.
+- Audio recordings.
+- Music.
+- Effects.
+- UI assets.
+- Localization resources.
+
+A 25 MB debug APK is not automatically a problem.
+
+The eventual content-rich release may grow substantially, but quality and actual gameplay content matter more than a numerical file-size target.
+
+Report actual:
+
+- Debug APK size.
+- Release APK size.
+- AAB size where applicable.
+- Installed size if measurable.
+
+---
+
+19. TESTING REQUIREMENTS
+
+Tests must cover actual functionality.
+
+Unit tests
+
+Add tests for:
+
+- Deterministic world generation.
+- Biome generation.
+- Climate simulation.
+- Soil moisture.
+- Flora growth.
+- Fauna population.
+- Predator behavior.
+- Economy.
+- Survival.
+- Combat.
+- Crafting.
+- Building stability.
+- Save serialization.
+- Encryption.
+- Mod manifest validation.
+- Dependency resolution.
+- Permission validation.
+
+Integration tests
+
+Test:
+
+- Climate → soil → flora → fauna → economy.
+- Player actions → world changes.
+- Crafting → inventory → persistence.
+- Building → structural support.
+- Creature AI → navigation.
+- Mod import → activation → gameplay.
+- Save export → second device import.
+- Missing mod → safe recovery.
+- Corrupt save → backup recovery.
+
+UI tests
+
+Test:
+
+- First launch.
+- Language selection.
+- Main menu.
+- World creation.
+- Save browser.
+- Inventory.
+- Storage chest.
+- Crafting.
+- Building.
+- Settings.
+- Mod manager.
+- Backup/import/export.
+
+Device testing
+
+A successful compilation is not proof of a working game.
+
+Test actual rendering and gameplay on emulator or physical Android devices.
+
+Verify:
+
+- 3D terrain.
+- Player model.
+- Animation.
+- Camera.
+- Touch input.
+- Collision.
+- Creature movement.
+- Biome differences.
+- Weather.
+- Water.
+- Audio.
+- Save/load.
+- Performance.
+
+If no physical device or emulator is available, explicitly report "NOT TESTED".
+
+---
+
+20. DEVELOPMENT MILESTONES
+
+Use the existing project state to determine the next milestone.
+
+Do not blindly repeat completed milestones.
+
+Recommended sequence:
+
+Milestone A — Critical Stabilization
+
+- Fix blocking bug.
+- Fix encryption downgrade.
+- Fix Android backup policy.
+- Fix regional migration.
+- Fix save metadata.
+- Fix renderer uniform caching.
+- Fix lifecycle integration.
+- Add missing tests.
+
+Milestone B — Visual Foundation
+
+- External asset pipeline.
+- glTF/GLB model import.
+- Character model.
+- Creature models.
+- Skeletal animation.
+- Material pipeline.
+- Environment asset differentiation.
+
+Milestone C — Gameplay Depth
+
+- Collision.
+- Creature navigation.
+- Dynamic spawning.
+- Storage chest.
+- Building stability.
+- Dismantling.
+- Multiple settlements.
+- Improved survival/combat integration.
+
+Milestone D — Simulation Expansion
+
+- Complete regional ecology.
+- Climate/hydrology interactions.
+- Population-based spawning.
+- Multiple settlements.
+- Trade routes.
+- Simulation LOD optimization.
+
+Milestone E — Controlled Modding
+
+- Public API.
+- Dynamic content registry.
+- ".terramod".
+- Safe importer.
+- Permissions.
+- Mod Manager.
+- Save compatibility.
+
+Milestone F — Production Readiness
+
+- Release build.
+- Signing.
+- R8.
+- Resource shrinking.
+- Serialization compatibility.
+- Android backup configuration.
+- Security testing.
+- Performance testing.
+- Device compatibility.
+
+This roadmap is adaptive.
+
+If a feature is already implemented and tested, preserve it and move forward.
+
+---
+
+21. STRICT IMPLEMENTATION RULES
+
+These rules are mandatory.
+
+1. Never rebuild the entire project without explicit justification.
+2. Never remove functioning features merely to simplify the architecture.
+3. Never claim a placeholder is complete.
+4. Never claim GPU rendering is tested without actual GPU verification.
+5. Never invent test results.
+6. Never silently downgrade encryption.
+7. Never silently overwrite world saves.
+8. Never create fake progress bars.
+9. Never add buttons that do nothing without marking them unavailable.
+10. Never inflate APK size using junk data.
+11. Never expose private signing keys.
+12. Never allow arbitrary mod native code by default.
+13. Never sacrifice save compatibility without migration planning.
+14. Never run expensive world simulation without performance budgets.
+15. Never make large architectural changes without explaining their impact.
+
+Every implementation must be maintainable, testable, and integrated into actual gameplay.
+
+---
+
+22. REQUIRED RESPONSE FORMAT
+
+Before implementing a milestone, provide:
+
+1. Current state.
+2. What will be implemented.
+3. Files/classes to be changed.
+4. Technical approach.
+5. Risks.
+6. Acceptance criteria.
+
+After implementation, provide:
+
+1. Actual changes.
+2. Files changed.
+3. New functionality.
+4. Tests executed.
+5. Actual test results.
+6. Remaining limitations.
+7. Manual verification steps.
+8. APK size changes if measured.
+
+Use these labels:
+
+- IMPLEMENTED.
+- PARTIALLY IMPLEMENTED.
+- PLACEHOLDER.
+- PLANNED.
+- TESTED.
+- NOT TESTED.
+
+Do not use one label as a substitute for another.
+
+---
+
+23. IMMEDIATE INSTRUCTION
+
+Start with Milestone A — Critical Stabilization.
+
+However, before modifying anything:
+
+1. Inspect the current source code again.
+2. Verify the audit findings against the actual files.
+3. Identify changes that have already been made since the audit.
+4. Produce a concise implementation plan.
+5. Identify files that will be modified.
+6. Explain any risks to existing saves or compatibility.
+
+Then implement Milestone A in small, logically separated changes.
+
+Run the relevant tests after each change.
+
+Do not start Milestone B until the critical stabilization work is complete and its results are reported.
+
+Do not stop at creating interfaces or placeholder classes. Implement real functionality.
+
+If an asset is unavailable, clearly identify the missing asset and build the appropriate pipeline rather than pretending that the final visual asset exists.
+
+THE MAIN OBJECTIVE: TERRAFOLD MUST BECOME A REAL, PLAYABLE, VISUALLY CONVINCING, DEEP AND PERSISTENT ANDROID FANTASY SURVIVAL GAME — NOT MERELY A SUCCESSFULLY COMPILED ANDROID PROJECT.

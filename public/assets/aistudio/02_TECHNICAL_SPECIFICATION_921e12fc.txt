@@ -1,0 +1,400 @@
+TERRAFOLD
+TECHNICAL SPECIFICATION — ANDROID PHASE 1
+=========================================
+
+STATUS DAN ATURAN
+-----------------
+Dokumen ini adalah target arsitektur. Sebelum memilih library, renderer,
+bahasa native, atau toolchain, Gemini wajib memeriksa environment yang tersedia.
+Jangan mengklaim komponen dapat dibangun sebelum memverifikasi dukungannya.
+
+1. PLATFORM DAN BASELINE
+------------------------
+Target: Android native.
+Package ID usulan: com.akaiwis.terrafold.
+Bahasa aplikasi: Kotlin.
+UI framework: Jetpack Compose untuk menu dan layar non-gameplay.
+Rendering: OpenGL ES 3.0 melalui GLSurfaceView sebagai baseline yang realistis,
+atau renderer lain hanya bila environment dan perangkat target membuktikannya.
+Penyimpanan lokal: Room untuk metadata/relasional bila sesuai, file-based
+storage untuk world chunks dan data biner besar.
+Background work: Kotlin coroutines/Executor sesuai kebutuhan.
+Native core Rust: opsi arsitektur, bukan kewajiban Milestone 1. Gunakan hanya
+jika Android NDK, Rust target, JNI/FFI, Gradle integration, dan build environment
+benar-benar tersedia dan dapat diuji.
+
+Jangan mengasumsikan Unity, Unreal, Godot, Vulkan, Rust NDK, atau toolchain
+eksternal tersedia. Periksa terlebih dahulu.
+
+2. ARSITEKTUR HIGH LEVEL
+-----------------------
+Pisahkan tanggung jawab menjadi modul logis:
+
+APP / PRESENTATION
+- Android Activity dan lifecycle.
+- Compose navigation.
+- Main menu, world browser, settings, loading, HUD, inventory, map.
+- UI state dan input routing.
+- Accessibility dan localization-ready strings.
+
+GAME RUNTIME
+- Game loop.
+- Player controller.
+- Camera controller.
+- Input abstraction.
+- Gameplay state machine.
+- Interaction system.
+- Combat state machine.
+- Inventory/equipment.
+- Crafting/building.
+- Quest/progression.
+
+RENDERING
+- OpenGL ES 3.0 renderer.
+- Scene and render graph sederhana.
+- Terrain rendering.
+- Mesh/material management.
+- Lighting/shadow strategy sesuai GPU.
+- Sky, fog, water, particles.
+- LOD dan frustum/occlusion culling jika layak.
+- Resource lifecycle dan context-loss handling.
+
+WORLD
+- World seed dan generation config.
+- Terrain/biome data.
+- Region/chunk manager.
+- World streaming.
+- Landmark/POI registry.
+- Persistent world state.
+
+SIMULATION
+- Ecology simulation.
+- Weather/environment simulation.
+- Economy/faction simulation.
+- Creature/NPC simulation.
+- Material/property system.
+- Magic/phenomena system.
+- Simulation scheduler dan LOD.
+
+PERSISTENCE
+- Save metadata.
+- Player state.
+- World state.
+- Region/chunk state.
+- Structures/buildings.
+- Inventory/quests/discoveries.
+- Save migration/versioning.
+- Backup/export/import.
+- Integrity validation and encryption.
+
+AUDIO
+- Audio manager.
+- Music, ambience, SFX categories.
+- Asset streaming and lifecycle.
+
+3. MODULAR PROJECT STRUCTURE
+----------------------------
+Usulan struktur kode (bukan folder tambahan di ZIP; ini struktur proyek Android):
+
+app/
+  application/
+  navigation/
+  presentation/
+    startup/
+    menu/
+    worldselect/
+    settings/
+    hud/
+    inventory/
+    map/
+    journal/
+  runtime/
+    loop/
+    input/
+    player/
+    camera/
+    interaction/
+  renderer/
+    core/
+    terrain/
+    materials/
+    lighting/
+    effects/
+    assets/
+  world/
+    generation/
+    streaming/
+    chunks/
+    biomes/
+    landmarks/
+  simulation/
+    ecology/
+    weather/
+    economy/
+    creatures/
+    materials/
+    magic/
+  gameplay/
+    survival/
+    combat/
+    crafting/
+    building/
+    progression/
+    quests/
+  persistence/
+    database/
+    saves/
+    migration/
+    backup/
+    security/
+  audio/
+  diagnostics/
+
+Modularisasi dapat berupa Gradle modules atau package boundaries sesuai skala
+dan kemampuan build environment. Jangan membuat banyak modul kosong tanpa
+implementasi. Jaga dependency direction dan hindari circular dependencies.
+
+4. FRONTEND DAN BACKEND GAME
+----------------------------
+Dalam game single-player Android, istilah backend tidak berarti harus ada
+server cloud. Backend inti adalah game domain/runtime dan persistence lokal.
+
+Frontend:
+- Compose screens.
+- OpenGL game surface.
+- HUD dan touch controls.
+- Navigation, dialogs, loading/progress, settings.
+- UI state memakai pola state-driven.
+- Tidak boleh ada tombol dekoratif yang tidak berfungsi.
+
+Game backend/domain:
+- World state.
+- Player state.
+- Simulation systems.
+- Rules dan gameplay logic.
+- Inventory, crafting, combat, building, progression.
+- Save/load dan migrations.
+- Deterministic IDs/seeds bila diperlukan.
+- Domain logic tidak boleh bergantung langsung pada UI composables.
+
+Cloud backend/multiplayer bukan bagian wajib tahap pertama. Arsitektur harus
+tidak mengunci kemungkinan ekspansi di masa depan, tetapi jangan menambah
+server, login, atau dependency cloud tanpa kebutuhan dan persetujuan.
+
+5. RENDERER DAN VISUAL
+----------------------
+Baseline renderer: OpenGL ES 3.0 bila tersedia.
+- GLSurfaceView lifecycle.
+- Render thread terpisah dari UI thread.
+- GPU resource management.
+- Shader compile/link error reporting.
+- Context loss recovery.
+- Mesh buffers dan texture management.
+- Camera matrices dan frustum.
+- Terrain mesh dengan permukaan halus.
+- Vegetation placement dan instancing bila didukung.
+- Material shader dengan parameter konsisten.
+- Lighting disesuaikan dengan GPU.
+- Fog/atmospheric depth.
+- Water shader sederhana yang terukur.
+- Shadow mapping hanya jika biaya dan kualitasnya layak.
+
+Tidak boleh membuat semua terrain sebagai cube blocks.
+Gunakan heightfield/mesh terrain atau pendekatan permukaan organik yang dapat
+di-render dengan stabil. Sistem gua/overhang dapat menggunakan mesh terpisah
+atau pendekatan lain yang dapat dibuktikan.
+
+6. WORLD STREAMING DAN SKALA
+----------------------------
+Ukuran dunia final belum ditetapkan. Rancang agar skala dapat dikonfigurasi.
+32 x 32 km hanya kandidat desain, bukan requirement final.
+
+Gunakan:
+- Chunk/region coordinate system.
+- Load radius dan unload radius yang dapat dikonfigurasi.
+- Background generation/loading.
+- Prioritas berdasarkan jarak dan arah pandang.
+- LOD untuk terrain, vegetation, props, dan NPC.
+- Cache terbatas.
+- Persistent changes disimpan terpisah dari static generated data.
+- Boundary handling agar tidak ada seam yang terlihat.
+- Seed dan generator version disimpan pada save.
+
+Jangan menyimpan semua objek dunia sebagai GameObject/instance aktif sekaligus.
+Hanya data yang relevan yang boleh aktif penuh.
+
+7. SIMULATION LOD
+-----------------
+Gunakan beberapa tingkat simulasi:
+
+NEAR:
+- Detail tinggi untuk pemain dan entitas sekitar.
+- AI behavior, collision, animation, interaction.
+- Tick rate sesuai kebutuhan.
+
+MID:
+- AI disederhanakan.
+- Populasi/kelompok dapat diagregasi.
+- Tick lebih jarang.
+
+FAR:
+- Model agregat per region.
+- Update berbasis event atau interval panjang.
+- Tidak menjalankan physics/animation per individu.
+
+SLEEPING:
+- Simpan state ringkas.
+- Bangkitkan kembali saat wilayah dimuat.
+- Simulasi elapsed-time dibatasi dan divalidasi agar tidak menimbulkan
+  lonjakan perhitungan atau hasil tidak masuk akal.
+
+Sistem simulation scheduler harus memiliki budget CPU per frame/tick.
+Prioritaskan perubahan yang berdampak pada gameplay.
+
+8. WORLD DATA DAN GENERATION
+----------------------------
+Data model minimum:
+- WorldMetadata: id, name, seed, generatorVersion, createdAt, lastPlayedAt.
+- RegionMetadata: coordinate, biome, stateVersion, lastSimulatedAt.
+- TerrainData: height/mesh source, material/biome weights.
+- EcologyState: aggregate populations, vegetation conditions, resources.
+- SettlementState: stock, demand, production, faction relation.
+- PlayerState: transform, stats, inventory, equipment, progression.
+- StructureState: stable ID, transform, pieces, durability, ownership.
+- DiscoveryState: discovered locations, journal facts, map markers.
+
+Gunakan procedural generation deterministik untuk data statis berbasis seed.
+Perubahan runtime disimpan sebagai delta/state, bukan regenerasi seluruh dunia
+setiap kali load.
+
+9. SAVE SYSTEM
+--------------
+Wajib mendukung:
+- Banyak world slots.
+- New world, load, continue, delete dengan konfirmasi.
+- Autosave dengan interval dan event penting.
+- Manual save bila desain mengizinkan.
+- Atomic save strategy: tulis ke temporary file, flush bila perlu, lalu rename.
+- Backup/previous save fallback.
+- Save schema version.
+- Migration untuk versi lama.
+- Recovery bila save corrupt.
+- Export/import melalui Android Storage Access Framework.
+- Validasi sebelum import.
+- UI status save dan error yang jelas.
+
+Contoh struktur data konseptual:
+world/
+  metadata
+  player
+  region_states/
+  structures/
+  discoveries
+  journal
+  backups/
+
+Lokasi penyimpanan:
+- Internal app-specific storage sebagai default.
+- Android/data/<package>/files hanya jika memilih external app-specific storage.
+- Jangan hardcode akses ke direktori Android/data dari file manager.
+- Prefer internal filesDir untuk data penting dan keandalan.
+
+10. ENKRIPSI, INTEGRITAS, DAN FINGERPRINT
+-----------------------------------------
+SHA-1:
+- SHA-1 dapat dipakai untuk demonstrasi fingerprint non-security atau
+  kompatibilitas, tetapi tidak untuk keamanan modern.
+- Perubahan satu byte/karakter biasanya menghasilkan digest berbeda.
+- Hash bukan enkripsi dan tidak menyembunyikan isi file.
+
+Pilihan:
+- SHA-256 untuk content fingerprint dan integritas.
+- SHA-3 dapat dipertimbangkan jika ada kebutuhan interoperabilitas.
+- AES-256-GCM untuk kerahasiaan dan autentikasi save.
+- Android Keystore untuk menyimpan/mengelola key material.
+- Jangan menyimpan kunci enkripsi hardcoded di source code.
+- Gunakan nonce/IV unik sesuai aturan AES-GCM.
+- Tangani key invalidation dan kegagalan decrypt.
+- Jangan mengklaim anti-cheat atau anti-tamper sempurna pada perangkat milik
+  pengguna.
+
+Fingerprinting:
+- Hitung hash pada file/asset/config yang relevan.
+- Manifest dapat menyimpan path relatif, ukuran, versi, dan SHA-256.
+- Verifikasi file saat install/update atau saat dibutuhkan, bukan setiap frame.
+- Jangan menulis ulang file hanya karena pemeriksaan hash.
+- Bedakan hash konten statis dari hash save mutable.
+- Jangan membuat checksum berulang yang mengakibatkan performa buruk.
+
+11. PERFORMANCE AND MEMORY
+--------------------------
+Target perangkat harus ditentukan dan diuji. Jangan mengasumsikan semua
+perangkat Android memiliki kemampuan yang sama.
+- Render thread tidak boleh melakukan disk I/O blocking.
+- UI thread tidak boleh menjalankan world generation berat.
+- Batasi jumlah entitas aktif.
+- Gunakan object pooling hanya jika profiling membuktikan manfaat.
+- Batasi texture memory dan ukuran asset.
+- Gunakan texture compression yang kompatibel dengan perangkat target.
+- Gunakan LOD dan streaming.
+- Profiling CPU, GPU, memory, frame pacing, storage I/O.
+- Tangani pause/resume, low-memory callback, dan app background.
+- Fallback graphics settings.
+
+Target frame rate dan device baseline harus ditetapkan setelah prototipe
+diprofiling. Jangan menjanjikan 60 FPS di semua perangkat.
+
+12. UKURAN BUILD
+----------------
+Target akhir: 500 MB–4 GB.
+Milestone 1: build distribusi minimal 100 MB, dengan seluruh ukuran berasal
+dari aplikasi, aset, audio, konten, dan data yang benar-benar digunakan.
+
+Laporkan terpisah:
+- APK/AAB artifact size.
+- Download size bila dapat dihitung.
+- Installed app size.
+- App-specific data size setelah world dibuat.
+- Cache size.
+
+Dilarang:
+- File padding.
+- File random.
+- Duplikasi aset hanya untuk membesarkan ukuran.
+- Asset yang tidak pernah digunakan.
+- Mengklaim target terpenuhi tanpa mengukur artifact aktual.
+
+Jika build valid yang benar-benar fungsional belum mencapai 100 MB, laporkan
+secara jujur dan jelaskan gap konten/aset yang masih diperlukan. Jangan merusak
+arsitektur atau menambahkan data tidak berguna demi angka.
+
+13. TESTING DAN DIAGNOSTICS
+---------------------------
+- Unit tests untuk domain rules.
+- Tests untuk serialization/migration.
+- Tests untuk world seed determinism.
+- Tests untuk save/load round trip.
+- Tests untuk integrity verification.
+- Tests untuk encryption/decryption.
+- Tests untuk world streaming boundaries.
+- Tests untuk simulation LOD consistency.
+- Runtime diagnostics: frame time, memory, active chunks, active entities,
+  simulation budget, save duration, asset load failures.
+- Crash/error logs yang tidak membocorkan data sensitif.
+- Build harus reproducible sejauh toolchain memungkinkan.
+
+14. ACCEPTANCE CRITERIA TEKNIS MILESTONE 1
+------------------------------------------
+- Android project buildable.
+- Startup, loading, main menu, world create/load flow berfungsi.
+- Game scene 3D dapat dirender dengan terrain organik non-blocky.
+- First-person dan third-person camera berfungsi.
+- Player movement dan input touch berfungsi.
+- Minimal satu biome memiliki terrain, vegetasi, lighting, dan ambience.
+- Minimal satu loop survival/gameplay nyata.
+- Minimal satu sistem simulasi terhubung yang dapat diamati.
+- Save/load world berfungsi dan diuji.
+- Fingerprint SHA-256 dan validasi save berfungsi.
+- Error handling dan lifecycle dasar berfungsi.
+- Build size diukur dan dilaporkan.
+- Tidak ada klaim palsu tentang fitur yang belum ada.
